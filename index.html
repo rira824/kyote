@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>共通テスト成功シート｜東京科学大対策</title>
+
+  <!-- iOS PWA / スタンドアロン表示用メタタグ -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="共テ成功シート">
+  <meta name="theme-color" content="#0f172a">
+
+  <!-- SVGデータURIによるApple Touch Icon -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%230f172a'/%3E%3Crect x='14' y='14' width='152' height='152' rx='28' fill='none' stroke='%23f59e0b' stroke-width='4' stroke-opacity='0.6'/%3E%3Cpath d='M45 125 L75 95 L100 110 L138 60' fill='none' stroke='%2310b981' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='138' cy='60' r='8' fill='%23f59e0b'/%3E%3Ctext x='90' y='152' font-family='sans-serif' font-size='22' font-weight='bold' fill='%23f8fafc' text-anchor='middle'%3E780%2B%3C/text%3E%3C/svg%3E">
+
+  <!-- フォント (Inter + Noto Sans JP) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#0a0f1e',
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#334155',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Safe Area & スムーズスクロール設定 */
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .pt-safe {
+      padding-top: calc(var(--sat) + 0.75rem);
+    }
+    .pb-safe-nav {
+      padding-bottom: calc(var(--sab) + 5.25rem);
+    }
+    .bottom-nav-safe {
+      padding-bottom: calc(var(--sab) + 0.35rem);
+    }
+    /* スクロールバーの視認性向上（一覧表用） */
+    .sheet-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .sheet-scroll::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 9999px;
+    }
+    .sheet-scroll::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    /* モーダルアニメーション */
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.22s ease-out forwards;
+    }
+    /* 数値入力のスピナー非表示 */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== ヘッダー＆サマリーバー ==================== -->
+  <header class="bg-navy-900 text-white pt-safe pb-4 px-4 shadow-md sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto">
+      <!-- トップ行：タイトル＆カウントダウン -->
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">共通テスト成功シート</h1>
+          </div>
+          <p class="text-[11px] text-slate-400 font-medium">東京科学大（情報理工）志望・新課程理系</p>
+        </div>
+        <div id="countdown-badge" class="bg-navy-800 border border-slate-700 rounded-xl px-3 py-1.5 text-right shrink-0">
+          <div class="text-[10px] text-slate-400 leading-none mb-0.5">本番 1/16 まで</div>
+          <div class="text-sm font-extrabold text-amber-400 leading-none">あと <span id="countdown-days">--</span> 日</div>
+        </div>
+      </div>
+
+      <!-- 確固たる決意バナー（設定でON/OFF可） -->
+      <div id="determination-banner" class="mb-3 bg-navy-800/80 border-l-4 border-amber-400 rounded-r-xl px-3 py-2 text-xs text-slate-200 leading-relaxed hidden">
+        <span class="font-bold text-amber-400 mr-1">決意:</span>
+        <span id="determination-text"></span>
+      </div>
+
+      <!-- サマリーKPI 3カード -->
+      <div class="grid grid-cols-3 gap-2">
+        <!-- 演習回数進捗 -->
+        <div class="bg-navy-800 rounded-xl p-2.5 border border-slate-700/80">
+          <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+            <span>演習回数</span>
+            <span id="kpi-count-pct" class="font-bold text-emerald-400">0%</span>
+          </div>
+          <div class="text-sm sm:text-base font-extrabold text-white mb-1.5">
+            <span id="kpi-count">0</span><span class="text-xs font-normal text-slate-400"> / <span id="kpi-target-count">10</span>回</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden">
+            <div id="kpi-count-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 最新得点 vs 足切り -->
+        <div class="bg-navy-800 rounded-xl p-2.5 border border-slate-700/80">
+          <div class="text-[10px] text-slate-400 mb-1 truncate">足切り (<span id="kpi-cutoff-label">780</span>)</div>
+          <div id="kpi-latest-score" class="text-sm sm:text-base font-extrabold text-white leading-tight mb-1">--<span class="text-[10px] font-normal text-slate-400">点</span></div>
+          <div id="kpi-cutoff-badge" class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">未記録</div>
+        </div>
+
+        <!-- 最新得点 vs 目標 -->
+        <div class="bg-navy-800 rounded-xl p-2.5 border border-slate-700/80">
+          <div class="text-[10px] text-slate-400 mb-1 truncate">目標 (<span id="kpi-target-label">850</span>)</div>
+          <div id="kpi-target-diff" class="text-sm sm:text-base font-extrabold text-amber-400 leading-tight mb-1">--</div>
+          <div class="text-[10px] text-slate-400 truncate">最新との差</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== メインコンテンツ ==================== -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 pt-4 pb-safe-nav">
+
+    <!-- ========== タブ1：シート（記録表） ========== -->
+    <section id="tab-sheet" class="tab-panel space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <!-- ビュー切替トグル -->
+        <div class="inline-flex bg-slate-200 p-1 rounded-xl">
+          <button id="btn-view-table" onclick="setSheetView('table')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white text-navy-900 shadow-sm flex items-center gap-1.5">
+            <i data-lucide="table-2" class="w-3.5 h-3.5"></i> 一覧表
+          </button>
+          <button id="btn-view-card" onclick="setSheetView('card')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 flex items-center gap-1.5">
+            <i data-lucide="layout-list" class="w-3.5 h-3.5"></i> カード
+          </button>
+        </div>
+
+        <!-- 新規記録ボタン -->
+        <button onclick="openRecordModal()" class="bg-navy-900 hover:bg-navy-800 active:scale-95 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-md flex items-center gap-1.5 transition">
+          <i data-lucide="plus-circle" class="w-4 h-4 text-amber-400"></i> 演習を記録する
+        </button>
+      </div>
+
+      <!-- 空状態ガイド -->
+      <div id="sheet-empty" class="hidden bg-white rounded-2xl p-6 text-center border border-slate-200 shadow-sm">
+        <div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3 text-navy-900">
+          <i data-lucide="clipboard-pen" class="w-6 h-6"></i>
+        </div>
+        <h2 class="text-sm font-bold text-navy-900 mb-1">まだ演習記録がありません</h2>
+        <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+          過去問や予想問題パックを解いたら記録しましょう。<br>
+          自己採点と反省メモを残すことで、得点力が着実に伸びます。
+        </p>
+        <div class="flex flex-wrap justify-center gap-2">
+          <button onclick="openRecordModal()" class="bg-navy-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm">
+            ＋ 最初の演習を記録
+          </button>
+          <button onclick="loadSampleData()" class="bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold px-4 py-2.5 rounded-xl">
+            サンプルデータで試す
+          </button>
+        </div>
+      </div>
+
+      <!-- 一覧表ビュー（紙のシート完全再現・先頭2列固定） -->
+      <div id="sheet-table-container" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+          <span class="text-xs font-bold text-navy-900">定点チェック一覧（列タップで詳細・反省メモ）</span>
+          <span class="text-[10px] text-slate-500">横スクロール可 →</span>
+        </div>
+        <div class="overflow-x-auto sheet-scroll">
+          <table class="w-full border-collapse text-xs" id="sheet-table">
+            <!-- JSで動的生成 -->
+          </table>
+        </div>
+      </div>
+
+      <!-- カードビュー -->
+      <div id="sheet-card-container" class="hidden space-y-3">
+        <!-- JSで動的生成 -->
+      </div>
+    </section>
+
+    <!-- ========== タブ2：分
